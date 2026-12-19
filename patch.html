@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>index.html 打补丁</title>
+<style>body{background:#0b0f17;color:#e6edf3;font-family:system-ui;padding:16px}pre{white-space:pre-wrap;font-size:13px;line-height:1.6}button{padding:14px;width:100%;border:0;border-radius:12px;background:#2f6fed;color:#fff;font-size:16px;margin-top:14px}</style>
+</head>
+<body>
+<h2>index.html 一键打补丁</h2>
+<pre id="log">加载中…</pre>
+<button id="dl" disabled>下载修改后的 index.html</button>
+<script>
+(async function(){
+  var log = document.getElementById('log');
+  try {
+    var r = await fetch('/index.html?t=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var html = await r.text();
+    var has = html.indexOf('__wecom_hooked') >= 0;
+    log.textContent = '原文件 ' + html.length + ' 字符；已含补丁：' + has;
+    if (!has) {
+      var patch = '\n<script>\n(function(){function hook(){var o=window.sendToTelegram;if(!o)return;function w(u,a){try{var n=(typeof state!=="undefined"&&state&&(state.nickname||state.nickName))||"有人";fetch("https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=9ec0b033-fa58-41eb-8458-c61df95c1148",{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({msgtype:"text",text:{content:"🔔 "+n+" 正在聊天"}})}).catch(function(){})}catch(e){}return o.apply(this,arguments)}w.__wecom_hooked=true;window.sendToTelegram=w}if(document.readyState==="complete")hook();else window.addEventListener("load",hook)})();\n<\/script>\n';
+      html = html + patch;
+      log.textContent += '\n已追加补丁脚本（' + patch.length + ' 字符）';
+    }
+    var blob = new Blob([html], {type:'text/html'});
+    var url = URL.createObjectURL(blob);
+    var btn = document.getElementById('dl');
+    btn.disabled = false;
+    btn.onclick = function(){ var a = document.createElement('a'); a.href = url; a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove(); };
+  } catch(e) { log.textContent = '失败：' + e.message; }
+})();
+</script>
+</body>
+</html>

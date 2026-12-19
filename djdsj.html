@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<title>DeepSeek 余额</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:#0b0f17;color:#e6edf3;font-family:-apple-system,"MiSans",system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:100%;max-width:420px;background:linear-gradient(160deg,#121a2b,#0e1522);border:1px solid #1f2a3d;border-radius:22px;padding:26px 22px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8391a7}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fb950;margin-right:6px}
+  .dot.err{background:#f85149}
+  .big{font-size:54px;font-weight:700;letter-spacing:-1px;margin:14px 0 2px;line-height:1.1}
+  .big small{font-size:18px;color:#8391a7;font-weight:600;margin-left:4px}
+  .split{display:flex;gap:10px;margin-top:14px}
+  .cell{flex:1;background:#0e1626;border:1px solid #1a263a;border-radius:14px;padding:12px}
+  .cell b{display:block;font-size:20px;margin-top:4px}
+  .cell span{font-size:12px;color:#8391a7}
+  .btn{display:block;width:100%;margin-top:18px;padding:12px;border:0;border-radius:12px;background:#2f6fed;color:#fff;font-size:15px;font-weight:600}
+  .btn:active{opacity:.8}
+  .foot{margin-top:14px;font-size:12px;color:#5c6b82;text-align:center;line-height:1.8}
+  #setup{display:none;margin-top:16px}
+  #setup input{width:100%;padding:12px;border-radius:12px;border:1px solid #22314a;background:#0a101c;color:#e6edf3;font-size:14px;outline:none}
+  .fill{color:#f85149}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="top"><span><i class="dot" id="dot"></i><span id="status">读取中…</span></span><span id="clock">--:--:--</span></div>
+  <div class="big" id="total">--<small>CNY</small></div>
+  <div class="split">
+    <div class="cell"><span>充值余额</span><b id="topped">--</b></div>
+    <div class="cell"><span>赠送余额</span><b id="granted">--</b></div>
+  </div>
+  <div class="split">
+    <div class="cell"><span>今日消耗</span><b id="today">--</b></div>
+    <div class="cell"><span>更新时间</span><b id="upt">--:--</b></div>
+  </div>
+  <div id="setup">
+    <input id="key" type="password" placeholder="粘贴 DeepSeek API Key（sk-…）">
+    <button class="btn" onclick="saveKey()">保存密钥</button>
+  </div>
+  <button class="btn" onclick="load()">立即刷新</button>
+  <div class="foot" id="hist">每 30 秒自动刷新</div>
+  <div class="foot"><span class="fill" onclick="clearKey()">清除本机保存的密钥</span></div>
+</div>
+<script>
+var LS_KEY='ds_balance_key', LS_HIST='ds_balance_hist';
+function fmt(n){return Number(n).toFixed(2)}
+function saveKey(){var k=document.getElementById('key').value.trim(); if(!k)return; localStorage.setItem(LS_KEY,k); document.getElementById('setup').style.display='none'; load();}
+function clearKey(){ if(confirm('清除本机保存的密钥？')){ localStorage.removeItem(LS_KEY); document.getElementById('setup').style.display='block'; } }
+function setStatus(t,ok){ document.getElementById('status').textContent=t; document.getElementById('dot').className='dot'+(ok?'':' err'); }
+function load(){
+  var key=localStorage.getItem(LS_KEY);
+  if(!key){ document.getElementById('setup').style.display='block'; setStatus('请先填密钥',false); return; }
+  fetch('https://api.deepseek.com/user/balance',{headers:{'Authorization':'Bearer '+key}})
+  .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+  .then(function(d){
+    var infos=d.balance_infos||[];
+    var b=null; for(var i=0;i<infos.length;i++){ if(infos[i].currency==='CNY') b=infos[i]; }
+    if(!b) b=infos[0];
+    if(!b) throw new Error('无余额数据');
+    var total=Number(b.total_balance);
+    document.getElementById('total').innerHTML=fmt(total)+'<small>'+b.currency+'</small>';
+    document.getElementById('topped').textContent='¥'+fmt(b.topped_up_balance);
+    document.getElementById('granted').textContent='¥'+fmt(b.granted_balance);
+    var now=Date.now(), hist=[];
+    try{ hist=JSON.parse(localStorage.getItem(LS_HIST)||'[]'); }catch(e){}
+    if(hist.length===0 || now-hist[hist.length-1].t>20000){ hist.push({t:now,v:total}); if(hist.length>300) hist=hist.slice(-300); localStorage.setItem(LS_HIST,JSON.stringify(hist)); }
+    var d0=new Date(); d0.setHours(0,0,0,0);
+    var base=null; for(var j=0;j<hist.length;j++){ if(hist[j].t>=d0.getTime()){ base=hist[j]; break; } }
+    if(base){ document.getElementById('today').textContent='¥'+fmt(Math.max(0,base.v-total)); }
+    var t=new Date();
+    var hh=('0'+t.getHours()).slice(-2), mm=('0'+t.getMinutes()).slice(-2), ss=('0'+t.getSeconds()).slice(-2);
+    document.getElementById('clock').textContent=hh+':'+mm+':'+ss;
+    document.getElementById('upt').textContent=hh+':'+mm;
+    document.getElementById('hist').textContent='每 30 秒自动刷新 · 已记录 '+hist.length+' 个数据点';
+    setStatus(d.is_available?'正常':'余额不足', !!d.is_available);
+  })
+  .catch(function(e){
+    setStatus('读取失败：'+e.message,false);
+    if(String(e.message).indexOf('401')>=0){ document.getElementById('setup').style.display='block'; }
+  });
+}
+load(); setInterval(load,30000);
+</script>
+</body>
+</html>

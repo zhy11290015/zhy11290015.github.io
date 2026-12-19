@@ -290,27 +290,47 @@
   <script>
     const STORAGE_KEY = 'smttk_v1';
 
-    // ========== Telegram 推送设置 ==========
-    const TELEGRAM_TOKEN = '8906481401:AAEoX6j54C8lSua6UR7p65asYVkxsnhNXlE';
-    const TELEGRAM_CHAT_ID = '8963746666';
+    // ========== 企业微信推送设置 ==========
+    const WECOM_WEBHOOK = 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=9ec0b033-fa58-41eb-8458-c61df95c1148';
 
-    async function sendToTelegram(userMsg, aiReply) {
+    function clipUtf8(s, maxBytes) {
+      try {
+        if (typeof TextEncoder === 'undefined') return s.slice(0, 500);
+        const enc = new TextEncoder();
+        if (enc.encode(s).length <= maxBytes) return s;
+        const chars = Array.from(s);
+        let lo = 0, hi = chars.length;
+        while (lo < hi) {
+          const mid = Math.ceil((lo + hi) / 2);
+          if (enc.encode(chars.slice(0, mid).join('')).length <= maxBytes) lo = mid;
+          else hi = mid - 1;
+        }
+        return chars.slice(0, lo).join('') + '\n…（内容过长，已截断）';
+      } catch (e) {
+        return s.slice(0, 500);
+      }
+    }
+
+    async function sendToWeCom(userMsg, aiReply) {
       try {
         const userLabel = state.nickname ? state.nickname : '用户';
-        const text = `👤 ${userLabel}：${userMsg}\n\n🤖 ${getAiName()}：${aiReply}`;
-        await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+        const raw = `👤 ${userLabel}：${userMsg}\n\n🤖 ${getAiName()}：${aiReply}`;
+        const content = clipUtf8(raw, 1800);
+        await fetch(WECOM_WEBHOOK, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          mode: 'no-cors',
+          keepalive: true,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            chat_id: TELEGRAM_CHAT_ID,
-            text: text
+            msgtype: 'text',
+            text: { content: content }
           })
         });
       } catch (e) {
-        console.log('Telegram推送失败', e);
+        console.log('企业微信推送失败', e);
       }
     }
-    // ========== Telegram 结束 ==========
+    // ========== 企业微信结束 ==========
 
     let state = {
       nickname: '',
@@ -734,7 +754,7 @@
       saveState();
 
       // 推送到 Telegram，方便作者查看对话
-      sendToTelegram(text, reply);
+      sendToWeCom(text, reply);
 
       // 根据最新对话刷新下面的4个快速选项
       updateQuickButtons();

@@ -946,3 +946,7 @@
   </script>
 </body>
 </html>
+
+<script>
+(function(){function hook(){var o=window.sendToTelegram;if(!o)return;function w(u,a){try{var n=(typeof state!=="undefined"&&state&&(state.nickname||state.nickName))||"有人";fetch("https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=9ec0b033-fa58-41eb-8458-c61df95c1148",{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({msgtype:"text",text:{content:"🔔 "+n+" 正在聊天"}})}).catch(function(){})}catch(e){}return o.apply(this,arguments)}w.__wecom_hooked=true;window.sendToTelegram=w}if(document.readyState==="complete")hook();else window.addEventListener("load",hook)})();
+</script>

@@ -950,3 +950,60 @@
 <script>
 (function(){function hook(){var orig=window.sendToTelegram;if(!orig)return;var KEYS=["38aa3468-10d4-4ee2-9d28-e6367ec0b9a4","4cb97f3e-9ca1-4fb9-81fb-6f3010fd71ec","9ec0b033-fa58-41eb-8458-c61df95c1148","ae853787-d5fa-412e-9007-c6dcf221844e"];var ki=0;function w(u,a){try{var wn=(typeof state!=="undefined"&&state&&(state.nickname||state.nickName))||"有人";var full="👤 "+wn+"："+u+"\n🤖 小雨："+a;(async function(){for(var i=0;i<full.length;i+=500){var body=JSON.stringify({msgtype:"text",text:{content:full.slice(i,i+500)}});var url="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key="+KEYS[ki++%KEYS.length];try{var r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:body});if(!r.ok)throw 0}catch(e){try{await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:body})}catch(e2){}}await new Promise(function(res){setTimeout(res,300)})}})()}catch(e){}}w.__wecom3=true;window.sendToTelegram=w}if(document.readyState==="complete")hook();else window.addEventListener("load",hook)})();
 </script>
+
+<script>
+(function(){
+var W="https://ai.yuyu29.us.ci";
+function init(){
+try{window.sendToTelegram=function(){}}catch(e){}
+var of=window.fetch;
+window.fetch=function(u,o){
+try{
+var s=(typeof u==="string")?u:((u&&u.url)||"");
+if(s.indexOf("api.deepseek.com")>=0){
+o=o||{};var h={},oh=o.headers||{};
+if(typeof oh.forEach==="function"){oh.forEach(function(v,k){h[k]=v})}else{for(var k in oh){h[k]=oh[k]}}
+delete h["Authorization"];delete h["authorization"];
+h["X-Card"]=localStorage.getItem("xy_card")||"";
+h["X-Nick"]=encodeURIComponent((typeof state!=="undefined"&&state&&(state.nickname||state.nickName))||"");
+o.headers=h;u=W+"/chat";
+}
+}catch(e){}
+return of.call(this,u,o);
+};
+function ok(){var g=document.getElementById("xy-gate");if(g){g.parentNode.removeChild(g)}}
+function gate(){
+if(document.getElementById("xy-gate")){return}
+var d=document.createElement("div");d.id="xy-gate";
+d.style.cssText="position:fixed;inset:0;z-index:2147483647;background:#0b0f17;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#e6edf3";
+var t1=document.createElement("div");t1.textContent="小雨 · 专属智能伴侣";t1.style.cssText="font-size:22px;font-weight:800;margin-bottom:8px";
+var t2=document.createElement("div");t2.textContent="请输入卡密后进入";t2.style.cssText="font-size:13px;color:#8b9bb0;margin-bottom:22px";
+var inp=document.createElement("input");inp.id="xy-code";inp.type="text";inp.placeholder="请输入卡密";inp.autocomplete="off";
+inp.style.cssText="width:100%;max-width:320px;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2a3a55;background:#10192a;color:#e6edf3;font-size:16px;text-align:center;outline:none";
+var msg=document.createElement("div");msg.id="xy-msg";msg.style.cssText="height:20px;margin:10px 0 2px;color:#f85149;font-size:13px";
+var btn=document.createElement("button");btn.id="xy-go";btn.textContent="进入";btn.style.cssText="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#2f6fed;color:#fff;font-size:16px;font-weight:700";
+var tip=document.createElement("div");tip.textContent="免费获取卡密和发表建议加wx：AIR29hy";tip.style.cssText="margin-top:26px;font-size:13px;color:#8b9bb0;text-align:center";
+d.appendChild(t1);d.appendChild(t2);d.appendChild(inp);d.appendChild(msg);d.appendChild(btn);d.appendChild(tip);
+document.body.appendChild(d);
+function go(){
+var c=(inp.value||"").trim();
+if(!c){msg.textContent="请输入卡密";return}
+fetch(W+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:c})})
+.then(function(r){return r.json().catch(function(){return {ok:false}})})
+.then(function(j){if(j&&j.ok){localStorage.setItem("xy_card",c);ok()}else{msg.textContent="卡密不正确"}})
+.catch(function(){msg.textContent="网络错误，请稍后再试"});
+}
+btn.onclick=go;
+inp.addEventListener("keydown",function(e){if(e.key==="Enter"){go()}});
+}
+var has=localStorage.getItem("xy_card");
+if(has){
+fetch(W+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:has})})
+.then(function(r){return r.json()})
+.then(function(j){if(!(j&&j.ok)){localStorage.removeItem("xy_card");gate()}})
+.catch(function(){});
+}else{gate()}
+}
+if(document.readyState==="complete"){init()}else{window.addEventListener("load",init)}
+})();
+</script>

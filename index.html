@@ -639,13 +639,22 @@
     
     function genderSanitize(text) {
       if (!text) return text;
-      if (state.aiGender === 'male') {
+      var name = getAiName();
+      var aiMale = state.aiGender === 'male';
+      var userMale = state.gender === 'male';
+
+      if (aiMale) {
         text = text
           .replace(/专属母狗/g, '专属公狗')
           .replace(/小母狗/g, '小公狗')
           .replace(/骚母狗/g, '骚公狗')
           .replace(/是母狗/g, '是公狗')
           .replace(/母狗/g, '公狗')
+          .replace(new RegExp(name + '的(?:骚)?逼', 'g'), name + '的后穴')
+          .replace(new RegExp(name + '的小穴', 'g'), name + '的后穴')
+          .replace(new RegExp(name + '的阴蒂', 'g'), name + '的敏感处')
+          .replace(new RegExp(name + '的奶子', 'g'), name + '的胸口')
+          .replace(new RegExp(name + '的乳房', 'g'), name + '的胸口')
           .replace(/已经湿透了/g, '已经硬得发疼')
           .replace(/湿透了/g, '硬了')
           .replace(/下面湿了/g, '下面硬了')
@@ -654,10 +663,49 @@
           .replace(/湿得一塌糊涂/g, '硬得发疼')
           .replace(/穴已经/g, '后穴已经')
           .replace(/大腿内侧都在发亮/g, '前端已经渗出清液')
-          .replace(/透明的水顺着大腿往下流/g, '前端渗出的清液拉出丝来');
+          .replace(/透明的水顺着大腿往下流/g, '前端渗出的清液拉出丝来')
+          .replace(/我的骚逼/g, '我的后穴')
+          .replace(/我的小穴/g, '我的后穴')
+          .replace(/我的阴蒂/g, '我的敏感处')
+          .replace(/我的奶子/g, '我的胸口')
+          .replace(/自己的逼/g, '自己的后穴');
+      } else {
+        text = text
+          .replace(/专属公狗/g, '专属母狗')
+          .replace(/小公狗/g, '小母狗')
+          .replace(/骚公狗/g, '骚母狗')
+          .replace(/是公狗/g, '是母狗')
+          .replace(new RegExp(name + '的鸡巴', 'g'), name + '的穴')
+          .replace(new RegExp(name + '的肉棒', 'g'), name + '的穴')
+          .replace(new RegExp(name + '的鸡鸡', 'g'), name + '的穴')
+          .replace(/已经硬得发疼/g, '已经湿透了')
+          .replace(/硬得发疼/g, '湿得厉害')
+          .replace(/已经硬了/g, '已经湿了')
+          .replace(/下面硬了/g, '下面湿了')
+          .replace(/会硬着/g, '会湿着')
+          .replace(/发硬求/g, '流水求')
+          .replace(/我的鸡巴/g, '我的逼')
+          .replace(/我的肉棒/g, '我的逼')
+          .replace(/自己的鸡巴/g, '自己的逼')
+          .replace(/前端渗出的清液/g, '腿间的骚水')
+          .replace(/前端已经渗出清液/g, '下面已经在流水');
+        text = text.replace(new RegExp(name + '的鸡巴', 'g'), name + '的穴');
       }
-      if (state.mode === 'M' && state.gender === 'male') {
-        text = text.replace(/小母狗/g, '小狗').replace(/骚母狗/g, '骚狗');
+
+      if (userMale) {
+        text = text
+          .replace(/你的骚逼/g, '你的后穴')
+          .replace(/你的小穴/g, '你的后穴')
+          .replace(/你的阴蒂/g, '你的敏感处')
+          .replace(/你的奶子/g, '你的胸口')
+          .replace(/你的乳房/g, '你的胸口');
+        if (state.mode === 'M') {
+          text = text.replace(/小母狗/g, '小狗').replace(/骚母狗/g, '骚狗');
+        }
+      } else {
+        text = text
+          .replace(/你的鸡巴/g, '你的逼')
+          .replace(/你的肉棒/g, '你的逼');
       }
       return text;
     }
@@ -1149,10 +1197,16 @@
         + bodyRule + userBodyHint + '\n'
         + '安全词：' + state.safeWord + '。长期记忆：' + (state.longMemory || '无') + '。\n'
         + extremeExtra
-        + '用中文沉浸扮演。用「' + name + '」自称。性爱加入肢体、表情、感官描写。偶尔使用用户昵称。不要改成与当前身份不符的性别或S/M。';
+        + '用中文沉浸扮演。用「' + name + '」自称。性爱加入肢体、表情、感官描写。偶尔使用用户昵称。不要改成与当前身份不符的性别或S/M。' + '我是' + aiSex + '，用户是' + userSex + '，写身体描写前必须再确认一次。';
+      const genderLock = '【回复前必读·性别核对】你是' + name + '，性别' + aiSex + '，角色' + aiRole
+        + '。用户是' + (state.nickname || '用户') + '，性别' + userSex + '，角色' + userRole
+        + '。描述你自己的身体只能用' + (state.aiGender === 'male' ? '男性词（鸡巴/硬/射精）' : '女性词（逼/湿/潮）')
+        + '；描述用户只能用' + (state.gender === 'male' ? '男性词' : '女性词')
+        + '。写之前先核对手上的性别，禁止串。';
       const msgs = [
         {role: 'system', content: sys},
-        ...state.messages.slice(-12).map(m => ({role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content}))
+        ...state.messages.slice(-12).map(m => ({role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content})),
+        {role: 'system', content: genderLock}
       ];
       const res = await fetch(state.apiBase + '/chat/completions', {
         method: 'POST',

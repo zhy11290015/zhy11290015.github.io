@@ -1737,12 +1737,12 @@ var inp=document.createElement("input");inp.id="xy-code";inp.type="text";inp.pla
 inp.style.cssText="width:100%;max-width:320px;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2a3a55;background:#10192a;color:#e6edf3;font-size:16px;text-align:center;outline:none";
 var msg=document.createElement("div");msg.id="xy-msg";msg.style.cssText="height:20px;margin:10px 0 2px;color:#f85149;font-size:13px";
 var btn=document.createElement("button");btn.id="xy-go";btn.textContent="进入";btn.style.cssText="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#2f6fed;color:#fff;font-size:16px;font-weight:700";
-var tip=document.createElement("div");tip.textContent="获取卡密和发表建议加QQ：1963487726：";tip.style.cssText="margin-top:26px;font-size:13px;color:#8b9bb0;text-align:center";
+var tip=document.createElement("div");tip.textContent="免费获取卡密和发表建议加wx：AIR29hy";tip.style.cssText="margin-top:26px;font-size:13px;color:#8b9bb0;text-align:center";
 d.appendChild(t1);d.appendChild(t2);d.appendChild(inp);d.appendChild(msg);d.appendChild(btn);d.appendChild(tip);
 document.body.appendChild(d);
 function go(){
 var c=(inp.value||"").trim();
-if(!c){msg.textContent="请输入卡密≧ω≦";return}
+if(!c){msg.textContent="请输入卡密";return}
 fetch(W+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:c})})
 .then(function(r){return r.json().catch(function(){return {ok:false}})})
 .then(function(j){if(j&&j.ok){localStorage.setItem("xy_card",c);ok()}else{msg.textContent="卡密不正确"}})
@@ -1761,4 +1761,5 @@ fetch(W+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},bod
 }
 if(document.readyState==="complete"){init()}else{window.addEventListener("load",init)}
 })();
-</script></html>
+</script>
+</html>

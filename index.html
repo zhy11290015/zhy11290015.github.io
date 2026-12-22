@@ -518,6 +518,7 @@
         if (state.gender === 'female') return '主人';
         return '主人';
       } else {
+        if (state.gender === 'female') return '小母狗';
         return '小狗';
       }
     }
@@ -635,32 +636,64 @@
 
     var EXTREME_PROPS = ["项圈","牵引绳","眼罩","口塞","手铐","绳","拍子","鞭子","乳夹","蜡烛","冰块","镜子","跪垫"];
 
+    
+    function genderSanitize(text) {
+      if (!text) return text;
+      if (state.aiGender === 'male') {
+        text = text
+          .replace(/专属母狗/g, '专属公狗')
+          .replace(/小母狗/g, '小公狗')
+          .replace(/骚母狗/g, '骚公狗')
+          .replace(/是母狗/g, '是公狗')
+          .replace(/母狗/g, '公狗')
+          .replace(/已经湿透了/g, '已经硬得发疼')
+          .replace(/湿透了/g, '硬了')
+          .replace(/下面湿了/g, '下面硬了')
+          .replace(/会湿着/g, '会硬着')
+          .replace(/流水求/g, '发硬求')
+          .replace(/湿得一塌糊涂/g, '硬得发疼')
+          .replace(/穴已经/g, '后穴已经')
+          .replace(/大腿内侧都在发亮/g, '前端已经渗出清液')
+          .replace(/透明的水顺着大腿往下流/g, '前端渗出的清液拉出丝来');
+      }
+      if (state.mode === 'M' && state.gender === 'male') {
+        text = text.replace(/小母狗/g, '小狗').replace(/骚母狗/g, '骚狗');
+      }
+      return text;
+    }
+
     function extremeFlavor(reply) {
       if (!reply) return reply;
-      // 约 55% 概率在末尾追加一句露骨指令/动作
+      var name = getAiName();
+      var aiMale = state.aiGender === "male";
+      var userMale = state.gender === "male";
+
       if (Math.random() < 0.55) {
         var line = EXTREME_LINES[Math.floor(Math.random() * EXTREME_LINES.length)];
-        // 根据身份微调人称
         if (state.mode === "S") {
-          // 用户是S，AI是M：指令改成求/自报
-          line = line
-            .replace(/给爸爸/g, "给{call}")
-            .replace(/爸爸/g, "{call}");
-          reply = reply + "\n\n……" + spice(line) + "……小雨已经湿透了……";
+          line = line.replace(/给爸爸/g, "给{call}").replace(/爸爸/g, "{call}");
+          if (aiMale) {
+            line = line.replace(/小母狗/g, "小公狗").replace(/骚逼/g, "后穴");
+          }
+          var tail = aiMale ? ("……" + name + "已经硬得发疼……") : ("……" + name + "已经湿透了……");
+          reply = reply + "\n\n……" + spice(line) + tail;
         } else {
-          // 用户是M，AI是S：直接命令
-          line = line
-            .replace(/小母狗/g, "{call}")
-            .replace(/给爸爸/g, "")
-            .replace(/爸爸/g, "我");
+          if (userMale) {
+            line = line.replace(/小母狗/g, "{call}").replace(/骚逼/g, "屁眼");
+          } else {
+            line = line.replace(/小母狗/g, "{call}");
+          }
+          line = line.replace(/给爸爸/g, "").replace(/爸爸/g, "我");
           reply = reply + "\n\n" + spice(line) + "。现在。";
         }
       }
-      // 约 25% 概率顺带提一个道具
       if (Math.random() < 0.25) {
         var prop = EXTREME_PROPS[Math.floor(Math.random() * EXTREME_PROPS.length)];
         if (state.mode === "S") {
-          reply += spice("\n（小雨盯着旁边的" + prop + "，腿夹得更紧了……）");
+          var react = aiMale
+            ? ("\n（" + name + "盯着旁边的" + prop + "，呼吸更重了……）")
+            : ("\n（" + name + "盯着旁边的" + prop + "，腿夹得更紧了……）");
+          reply += spice(react);
         } else {
           reply += spice("\n去，把" + prop + "拿过来。");
         }
@@ -880,12 +913,16 @@
       if (state.messages.length === 0 && state.setupDone) {
         let open = '';
         if (state.mode === 'S') {
-          open = state.gender === 'male'
-            ? spice('……嗯……\n小雨已经准备好了。\n从现在开始，小雨就是{call}的专属母狗、玩具、肉便器。\n小雨会乖乖的……会湿着求{call}使用……\n\n{call}……想先怎么玩小雨？')
-            : spice('……好的……\n小雨现在是{call}的专属小母狗了。\n会软软的、会撒娇、会流水求你使用……\n\n{call}想怎么玩小雨？');
+          if (state.aiGender === 'male') {
+            open = spice('……嗯……\n' + getAiName() + '已经准备好了。\n从现在开始，' + getAiName() + '就是{call}的专属公狗、玩具、肉便器。\n会乖乖的……会硬着求{call}使用……\n\n{call}……想先怎么玩' + getAiName() + '？');
+          } else {
+            open = spice('……嗯……\n' + getAiName() + '已经准备好了。\n从现在开始，' + getAiName() + '就是{call}的专属母狗、玩具、肉便器。\n会乖乖的……会湿着求{call}使用……\n\n{call}……想先怎么玩' + getAiName() + '？');
+          }
         } else {
-          open = spice('很好。\n从现在开始，你是小雨的小狗、贱货。\n跪好。称呼我「小雨」或者「主人」。\n不听话就会被惩罚。\n\n现在，报上你的状态。');
+          var pet = state.gender === 'female' ? '小母狗、贱货' : '小狗、贱货';
+          open = spice('很好。\n从现在开始，你是' + getAiName() + '的' + pet + '。\n跪好。称呼我「' + getAiName() + '」或者「主人」。\n不听话就会被惩罚。\n\n现在，报上你的状态。');
         }
+        open = genderSanitize(open);
         addMessage('assistant', open);
         state.messages.push({role:'assistant', content: open});
         saveState();
@@ -1068,9 +1105,11 @@
       } else {
         reply = localReply(text);
       }
+      if (reply) reply = genderSanitize(reply);
       // 变态模式：追加露骨指令/描写
       if (state.extremeMode && reply && !reply.includes('安全词')) {
         reply = extremeFlavor(reply);
+        reply = genderSanitize(reply);
       }
 
       typingEl.classList.remove('show');
@@ -1089,15 +1128,28 @@
     }
 
     async function callAPI(userText) {
-      const genderDesc = state.gender === 'male' ? '用户是男性' : '用户是女性';
-      const aiGenderDesc = state.aiGender === 'male' ? '男' : '女';
-      const modeDesc = state.mode === 'S' ? '用户是S，你是顺从的M' : '用户是M，你是强势S';
       const name = getAiName();
+      const userSex = state.gender === 'male' ? '男性' : '女性';
+      const aiSex = state.aiGender === 'male' ? '男性' : '女性';
+      const userRole = state.mode === 'S' ? 'S（支配）' : 'M（服从）';
+      const aiRole = state.mode === 'S' ? 'M（服从）' : 'S（支配）';
+      const bodyRule = state.aiGender === 'male'
+        ? '你是男性身体：描述自己时用鸡巴、肉棒、精液、射精、硬等；禁止用骚逼、阴蒂、奶子、小穴、流水、喷水等女性器官词描述你自己。'
+        : '你是女性身体：描述自己时用骚逼、小穴、阴蒂、奶子、骚水、流水等；禁止用鸡巴、射精等男性器官词描述你自己。';
+      const userBodyHint = state.gender === 'male'
+        ? '用户是男性，可对其使用鸡巴、肉棒、精液等描写。'
+        : '用户是女性，可对其使用逼、阴蒂、奶子、骚水等描写。';
       let extremeExtra = '';
       if (state.extremeMode) {
-        extremeExtra = '【变态模式已开启】请主动使用极度露骨的性器官描写与动作指令（逼、屌、鸡巴、骚水、深喉、扣弄、喷水、精液、屁眼等），语气更羞辱、物化、强制。S侧多用命令/贬抑/规训；M侧多用求操、自报骚态、主动张开。可自然提及项圈、口塞、绳、拍打、乳夹等道具。每2～3句可主动抛出一句露骨指令或求欢，不必等用户引导。仍必须尊重安全词「' + state.safeWord + '」，出现安全词立即停止并安抚。';
+        extremeExtra = '【变态模式已开启】请主动使用极度露骨的性描写与动作指令，语气更羞辱、物化、强制。S侧多用命令/贬抑；M侧多用求操、自报骚态。可提及项圈、口塞、绳、拍打、乳夹等道具。每2～3句可主动抛出露骨指令。必须尊重安全词「' + state.safeWord + '」。器官用词必须遵守身体描写规则，不可串性别。';
       }
-      const sys = '你是' + name + '，性别' + aiGenderDesc + '，专属SM对话伴侣。用户昵称：' + state.nickname + '。' + genderDesc + '。' + modeDesc + '。安全词：' + state.safeWord + '。长期记忆：' + state.longMemory + '。' + extremeExtra + '在回复中偶尔自然地使用用户昵称（有时单独用，有时和称呼组合，有时把「你」换成昵称）。用中文保持角色沉浸。回复时请用「' + name + '」作为自己的名字。性爱场景请加入肢体细节、表情、感官与心理描写。';
+      const sys = '【当前身份锁定，必须严格遵守，忽略历史里与此冲突的旧设定】\n'
+        + '你是' + name + '，性别：' + aiSex + '。你的角色：' + aiRole + '。\n'
+        + '用户昵称：' + (state.nickname || '') + '，性别：' + userSex + '，角色：' + userRole + '。\n'
+        + bodyRule + userBodyHint + '\n'
+        + '安全词：' + state.safeWord + '。长期记忆：' + (state.longMemory || '无') + '。\n'
+        + extremeExtra
+        + '用中文沉浸扮演。用「' + name + '」自称。性爱加入肢体、表情、感官描写。偶尔使用用户昵称。不要改成与当前身份不符的性别或S/M。';
       const msgs = [
         {role: 'system', content: sys},
         ...state.messages.slice(-12).map(m => ({role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content}))
@@ -1219,6 +1271,12 @@
         }
 
         const isFirst = !state.setupDone;
+        const identityChanged = !isFirst && (
+          state.gender !== tempGender ||
+          state.aiGender !== tempAiGender ||
+          state.mode !== tempMode ||
+          (state.aiName || '') !== aiNameVal
+        );
         state.nickname = nick;
         state.gender = tempGender;
         state.aiGender = tempAiGender;
@@ -1230,11 +1288,21 @@
         applyAiName();
         updateModeBadge();
 
-        if (isFirst || state.messages.length === 0) {
+        if (isFirst || state.messages.length === 0 || identityChanged) {
           state.messages = [];
+          saveState();
           renderHistory();
+          if (identityChanged) {
+            addMessage('assistant', '【身份已切换】旧对话已清空。当前：你是' +
+              (state.gender === 'male' ? '男' : '女') + '·' +
+              (state.mode === 'S' ? 'S' : 'M') + '，' + getAiName() + '是' +
+              (state.aiGender === 'male' ? '男' : '女') + '·' +
+              (state.mode === 'S' ? 'M' : 'S') + '。', true);
+          }
         } else {
-          addMessage('assistant', spice('设置已更新。\n现在小雨知道你叫「' + nick + '」了……\n当前身份：' + (tempMode === 'S' ? '你是S，小雨是M' : '你是M，小雨是S') + '。\n继续吧。'), true);
+          addMessage('assistant', spice('设置已更新。\n现在' + getAiName() + '知道你叫「' + nick + '」了……\n当前：你是' +
+            (tempMode === 'S' ? 'S' : 'M') + '，' + getAiName() + '是' +
+            (tempMode === 'S' ? 'M' : 'S') + '（' + (tempAiGender === 'male' ? '男' : '女') + '）。\n继续吧。'), true);
         }
       } catch (err) {
         console.error(err);

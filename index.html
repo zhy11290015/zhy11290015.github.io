@@ -883,27 +883,20 @@
         line = adaptExtremeLine(line);
         if (state.mode === "S") {
           var tail = aiMale ? ("……" + name + "已经硬得发疼……") : ("……" + name + "已经湿透了……");
-          reply = reply + "
-
-然后……" + spice(line) + tail;
+          reply = reply + "\n\n然后……" + spice(line) + tail;
         } else {
-          reply = reply + "
-
-听清楚：" + spice(line) + "。现在就做。";
+          reply = reply + "\n\n听清楚：" + spice(line) + "。现在就做。";
         }
       }
       if (Math.random() < 0.25) {
         var prop = EXTREME_PROPS[Math.floor(Math.random() * EXTREME_PROPS.length)];
         if (state.mode === "S") {
           var react = aiMale
-            ? ("
-（" + name + "盯着旁边的" + prop + "，呼吸更重了……）")
-            : ("
-（" + name + "盯着旁边的" + prop + "，腿夹得更紧了……）");
+            ? ("\n（" + name + "盯着旁边的" + prop + "，呼吸更重了……）")
+            : ("\n（" + name + "盯着旁边的" + prop + "，腿夹得更紧了……）");
           reply += spice(react);
         } else {
-          reply += spice("
-去，把" + prop + "拿过来。");
+          reply += spice("\n去，把" + prop + "拿过来。");
         }
       }
       return reply;
@@ -1543,16 +1536,11 @@
           }
           if (isFirst) {
             addMessage('assistant',
-              '【小提示】右上角「设置」里可以改：
-' +
-              '· AI头像 / 背景照片
-' +
-              '· 本人头像（聊天右侧显示）
-' +
-              '· AI名称、安全词、长期记忆
-' +
-              '· API密钥与模型
-' +
+              '【小提示】右上角「设置」里可以改：\n' +
+              '· AI头像 / 背景照片\n' +
+              '· 本人头像（聊天右侧显示）\n' +
+              '· AI名称、安全词、长期记忆\n' +
+              '· API密钥与模型\n' +
               '「身份」可改昵称、性别、S/M；「变态模式」可开关高强度内容。',
               true);
           }

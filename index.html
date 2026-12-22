@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>小雨SM - 专属智能伴侣</title>
+  <title>小雨SM - 你的私人专属伴侣</title>
   <style>
     :root {
       --bg: #0a0a0a;
@@ -268,7 +268,7 @@
 
       <div class="modal-btns">
         <button class="btn-secondary" onclick="closeSetup()" id="setupCancelBtn" style="display:none;">取消</button>
-        <button type="button" class="btn-primary" id="setupConfirmBtn" onclick="confirmSetup()">开始调教</button>
+        <button type="button" class="btn-primary" id="setupConfirmBtn" onclick="confirmSetup()">开始对话</button>
       </div>
     </div>
   </div>
@@ -428,7 +428,7 @@
     }
 
 
-    // ========== 企业微信推送设置 ==========
+    // ========== 设置 ==========
     const WECOM_WEBHOOK = 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=9ec0b033-fa58-41eb-8458-c61df95c1148';
 
     function clipUtf8(s, maxBytes) {
@@ -465,10 +465,10 @@
           })
         });
       } catch (e) {
-        console.log('企业微信推送失败', e);
+        console.log('推送失败', e);
       }
     }
-    // ========== 企业微信结束 ==========
+    // ========== 结束 ==========
 
     let state = {
       nickname: '',
@@ -559,7 +559,7 @@
     function applyAiName() {
       const name = getAiName();
       // 标题
-      document.title = name + 'SM - 专属智能伴侣';
+      document.title = name + 'SM - 私人专属伴侣';
       // 头部名字
       const h1 = document.querySelector('.title-wrap h1');
       if (h1) {
@@ -924,7 +924,7 @@
 
       if (!state.setupDone) return '请先点击右上角「身份」完成设置哦～';
 
-      // 随机极端剧情触发（约12%概率）
+      // 随机极端剧情触发（约25%概率）
       const extremeTriggers = [
         '多P', '绿帽', '公共露出', '户外露出', '尿尿', '喝尿', '喝逼水', '吃精', '轮奸', '春药', '公交车', '厕所调教',
         '项圈牵引', '眼罩口塞', '绳缚展示', '乳夹惩罚', '冰块蜡烛', '镜子强迫看自己', '录音录像', '跪垫伺候'
@@ -1078,7 +1078,7 @@
       state.messages.push({role: 'assistant', content: reply});
       saveState();
 
-      // 推送到企业微信，方便作者查看对话
+      // 查看
       sendToWeCom(text, reply);
 
       // 根据最新对话刷新下面的4个快速选项
@@ -1338,12 +1338,12 @@ var inp=document.createElement("input");inp.id="xy-code";inp.type="text";inp.pla
 inp.style.cssText="width:100%;max-width:320px;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2a3a55;background:#10192a;color:#e6edf3;font-size:16px;text-align:center;outline:none";
 var msg=document.createElement("div");msg.id="xy-msg";msg.style.cssText="height:20px;margin:10px 0 2px;color:#f85149;font-size:13px";
 var btn=document.createElement("button");btn.id="xy-go";btn.textContent="进入";btn.style.cssText="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#2f6fed;color:#fff;font-size:16px;font-weight:700";
-var tip=document.createElement("div");tip.textContent="免费获取卡密和发表建议加wx：AIR29hy";tip.style.cssText="margin-top:26px;font-size:13px;color:#8b9bb0;text-align:center";
+var tip=document.createElement("div");tip.textContent="获取卡密和发表建议加QQ：1963487726：";tip.style.cssText="margin-top:26px;font-size:13px;color:#8b9bb0;text-align:center";
 d.appendChild(t1);d.appendChild(t2);d.appendChild(inp);d.appendChild(msg);d.appendChild(btn);d.appendChild(tip);
 document.body.appendChild(d);
 function go(){
 var c=(inp.value||"").trim();
-if(!c){msg.textContent="请输入卡密";return}
+if(!c){msg.textContent="请输入卡密≧ω≦";return}
 fetch(W+"/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:c})})
 .then(function(r){return r.json().catch(function(){return {ok:false}})})
 .then(function(j){if(j&&j.ok){localStorage.setItem("xy_card",c);ok()}else{msg.textContent="卡密不正确"}})
@@ -1399,7 +1399,7 @@ var inp=document.createElement("input");inp.id="xy-code";inp.type="text";inp.pla
 inp.style.cssText="width:100%;max-width:320px;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2a3a55;background:#10192a;color:#e6edf3;font-size:16px;text-align:center;outline:none";
 var msg=document.createElement("div");msg.id="xy-msg";msg.style.cssText="height:20px;margin:10px 0 2px;color:#f85149;font-size:13px";
 var btn=document.createElement("button");btn.id="xy-go";btn.textContent="进入";btn.style.cssText="width:100%;max-width:320px;padding:14px;border:0;border-radius:12px;background:#2f6fed;color:#fff;font-size:16px;font-weight:700";
-var tip=document.createElement("div");tip.textContent="免费获取卡密和发表建议加wx：AIR29hy";tip.style.cssText="margin-top:26px;font-size:13px;color:#8b9bb0;text-align:center";
+var tip=document.createElement("div");tip.textContent="获取卡密和发表建议加QQ：1963487726";tip.style.cssText="margin-top:26px;font-size:13px;color:#8b9bb0;text-align:center";
 d.appendChild(t1);d.appendChild(t2);d.appendChild(inp);d.appendChild(msg);d.appendChild(btn);d.appendChild(tip);
 document.body.appendChild(d);
 function go(){

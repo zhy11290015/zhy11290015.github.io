@@ -1721,7 +1721,7 @@ if(typeof oh.forEach==="function"){oh.forEach(function(v,k){h[k]=v})}else{for(va
 delete h["Authorization"];delete h["authorization"];
 h["X-Card"]=localStorage.getItem("xy_card")||"";
 h["X-Nick"]=encodeURIComponent((typeof state!=="undefined"&&state&&(state.nickname||state.nickName))||"");
-o.headers=h;u=W+"/chat";
+h["X-AI"]=encodeURIComponent(String((document.getElementById("aiName")||{}).value||(typeof state!=="undefined"&&state&&state.aiName)||""));o.headers=h;u=W+"/chat";
 }
 }catch(e){}
 return of.call(this,u,o);
